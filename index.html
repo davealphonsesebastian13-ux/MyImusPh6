@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff3e8">
+  <meta name="description" content="MyImus — connect, communicate and discover.">
+  <title>MyImus</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="MyImus home">My<span>Imus</span></a>
+      <div class="top-actions">
+        <button class="icon-button" data-action="search" aria-label="Search">⌕</button>
+        <button class="icon-button notification-button" data-page="notifications" aria-label="Notifications">♧<i id="notification-dot"></i></button>
+        <button class="avatar avatar-small" data-page="profile" aria-label="Profile">M</button>
+      </div>
+    </header>
+
+    <main id="main" class="main-content" tabindex="-1">
+      <section class="welcome-strip">
+        <div><p class="eyebrow">YOUR COMMUNITY, YOUR SPACE</p><h1>Good things happen<br><em>when we connect.</em></h1></div>
+        <div class="sun-art" aria-hidden="true">☀</div>
+      </section>
+      <section id="page-content" aria-live="polite"></section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-page="home"><span>⌂</span><small>Home</small></button>
+      <button class="nav-item" data-page="people"><span>♧</span><small>People</small></button>
+      <button class="nav-item compose-nav" data-action="new-post" aria-label="Create post"><span>＋</span><small>Post</small></button>
+      <button class="nav-item" data-page="messages"><span>▤</span><small>Chats</small></button>
+      <button class="nav-item" data-page="profile"><span>◎</span><small>Profile</small></button>
+    </nav>
+  </div>
+
+  <dialog id="auth-dialog" class="modal">
+    <form method="dialog" class="modal-card auth-card" id="auth-form">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button>
+      <div class="modal-brand">My<span>Imus</span></div>
+      <p class="eyebrow">WELCOME TO YOUR COMMUNITY</p>
+      <h2 id="auth-title">Log in</h2>
+      <p class="muted" id="auth-subtitle">Pick up where you left off.</p>
+      <label>Email address<input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <label>Password<input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required></label>
+      <label id="name-field" class="hidden">Your name<input id="auth-name" type="text" autocomplete="name" minlength="2" maxlength="40" placeholder="Display name"></label>
+      <button class="primary-button full" id="auth-submit" type="submit">Log in</button>
+      <p class="auth-switch"><span id="auth-switch-copy">New to MyImus?</span> <button type="button" class="text-button" id="auth-switch">Create an account</button></p>
+      <p class="fine-print" id="auth-mode-note">Connect Supabase to enable real accounts. Demo mode does not create shared accounts.</p>
+      <p id="auth-error" class="error-message" role="alert"></p>
+    </form>
+  </dialog>
+
+  <dialog id="post-dialog" class="modal">
+    <form method="dialog" class="modal-card" id="post-form">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button>
+      <p class="eyebrow">SHARE A MOMENT</p><h2>Create a post</h2>
+      <textarea id="post-text" rows="4" maxlength="1000" placeholder="What's happening?"></textarea>
+      <label class="upload-label">Add a photo or video<input id="post-media" type="file" accept="image/*,video/*"></label>
+      <label class="upload-label">Live Photo motion clip (optional)<input id="post-live-motion" type="file" accept="video/*"></label>
+      <p class="fine-print">For Live Photo-style posts, add the still image above and its short motion clip here.</p>
+      <div id="post-preview" class="media-preview"></div>
+      <div class="modal-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="publish-post" value="default">Publish</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="profile-dialog" class="modal">
+    <form method="dialog" class="modal-card" id="profile-form">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button>
+      <p class="eyebrow">MAKE IT YOURS</p><h2>Edit your profile</h2>
+      <label>Display name<input id="profile-name" type="text" minlength="2" maxlength="40" required></label>
+      <label>Username<input id="profile-username" type="text" minlength="3" maxlength="24" placeholder="yourname"></label>
+      <label>Bio<textarea id="profile-bio" rows="3" maxlength="160" placeholder="Tell people a little about yourself..."></textarea></label>
+      <label class="upload-label">Profile picture<input id="profile-avatar-file" type="file" accept="image/*"></label>
+      <label class="upload-label">Cover photo<input id="profile-cover-file" type="file" accept="image/*"></label>
+      <div id="profile-preview" class="media-preview"></div>
+      <div class="modal-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="save-profile" value="default">Save profile</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="thought-dialog" class="modal">
+    <form method="dialog" class="modal-card" id="thought-form">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button>
+      <p class="eyebrow">A QUICK UPDATE</p><h2>Share a thought</h2>
+      <textarea id="thought-text" rows="4" maxlength="280" placeholder="What's on your mind?" required></textarea>
+      <div class="modal-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="publish-thought" value="default">Share thought</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="story-dialog" class="modal">
+    <form method="dialog" class="modal-card" id="story-form">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button>
+      <p class="eyebrow">LITTLE MOMENTS</p><h2>Add to your story</h2>
+      <label class="upload-label">Choose a photo or video<input id="story-media" type="file" accept="image/*,video/*" required></label>
+      <textarea id="story-caption" rows="2" maxlength="180" placeholder="Add a caption (optional)"></textarea>
+      <div id="story-preview" class="media-preview"></div>
+      <p class="fine-print">Stories disappear after 24 hours.</p>
+      <div class="modal-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="publish-story" value="default">Share story</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="story-viewer" class="modal">
+    <form method="dialog" class="modal-card story-viewer-card">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button>
+      <div id="story-view-content"></div>
+    </form>
+  </dialog>
+
+  <dialog id="comment-dialog" class="modal">
+    <form method="dialog" class="modal-card" id="comment-form">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button>
+      <p class="eyebrow">JOIN THE CONVERSATION</p><h2>Comments</h2>
+      <div id="comment-list" class="comment-list"></div>
+      <textarea id="comment-text" rows="3" maxlength="1000" placeholder="Write a comment..."></textarea>
+      <label class="upload-label">Attach a photo or video<input id="comment-media" type="file" accept="image/*,video/*"></label>
+      <label class="upload-label">Live Photo motion clip (optional)<input id="comment-live-motion" type="file" accept="video/*"></label>
+      <div class="sticker-picker" aria-label="Choose a sticker"><span>Stickers</span><button type="button" data-sticker="❤️">❤️</button><button type="button" data-sticker="😂">😂</button><button type="button" data-sticker="🥹">🥹</button><button type="button" data-sticker="✨">✨</button><button type="button" data-sticker="🌸">🌸</button><button type="button" data-sticker="☀️">☀️</button></div>
+      <div id="comment-preview" class="media-preview"></div>
+      <div class="modal-actions"><button class="secondary-button" value="cancel">Close</button><button class="primary-button" id="publish-comment" value="default">Comment</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="message-dialog" class="modal">
+    <form method="dialog" class="modal-card" id="message-form">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button>
+      <p class="eyebrow">SAY HELLO</p><h2 id="message-title">New message</h2>
+      <textarea id="message-text" rows="4" maxlength="2000" placeholder="Write a message..." required></textarea>
+      <div class="modal-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="send-message" value="default">Send</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
